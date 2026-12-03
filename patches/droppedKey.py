@@ -64,7 +64,23 @@ doneDK:
         and  a
         ret  z
 hasKey:
-    """, 0x79AC), fill_nop=True)    
+    """, 0x79AC), fill_nop=True)
+    # Same check in the room loading code of bank 01 (used when entering a room without a scroll transition).
+    rom.patch(0x01, 0x0484, "FE1A280DFE192809FA8EC1E6E0FE802011", ASM("""
+        sub  $19
+        cp   $02
+        jr   c, hasKey
+        ld   a, $19     ; CompassDroppedKeyCheck
+        rst  8
+        ld   a, e
+        and  a
+        jp   z, $44A6
+hasKey:
+    """, 0x4484), fill_nop=True)
+    # The original chest table also marks these key-drop rooms as "small key" ($1A).
+    # They have no chest, so clear them, otherwise the compass sound plays no matter what drops there.
+    for room in (0x116, 0x154, 0x155, 0x169):
+        rom.banks[0x14][0x0560 + room] = 0x00
 
     # Mark all dropped keys as keys by default.
     for n in range(0x316):
