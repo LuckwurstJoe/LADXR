@@ -52,6 +52,20 @@ doneDK:
     """))
     rom.patch(0x03, 0x24B7, "3E", "3E")  # sanity check
 
+    # Compass sound: in rooms with a key-drop event the original game always plays the sound,
+    # because a small key drops there in vanilla. Check the randomized item of the room instead.
+    rom.patch(0x02, 0x39AC, "FE1A280CFE192808FA8EC1E6E0FE80C0", ASM("""
+        sub  $19        ; $19 nightmare key / $1A small key -> 0 / 1
+        cp   $02
+        jr   c, hasKey
+        ld   a, $19     ; CompassDroppedKeyCheck
+        rst  8
+        ld   a, e
+        and  a
+        ret  z
+hasKey:
+    """, 0x79AC), fill_nop=True)    
+
     # Mark all dropped keys as keys by default.
     for n in range(0x316):
         rom.banks[0x3E][0x3800 + n] = 0x1A
