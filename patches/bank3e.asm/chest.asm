@@ -1090,3 +1090,20 @@ GetRoomItem:
     ld   a, [hl]
     ldh  [hActiveEntitySpriteVariant], a
     ret
+
+    ; Compass sound check for key-drop rooms: e = $FF if the item dropped here
+    ; is a key of the current dungeon ($19/$1A), otherwise e = $00.
+CompassDroppedKeyCheck:
+    ld   e, $00
+    ld   a, [$C18E] ; wRoomEvent
+    and  $E0        ; EVENT_EFFECT_MASK
+    cp   $80        ; EFFECT_DROP_KEY
+    ret  nz
+    ld   hl, $7800
+    call OffsetPointerByRoomNumber
+    ld   a, [hl]
+    sub  $19
+    cp   $02        ; carry if $19 or $1A
+    sbc  a          ; $FF on carry, else $00
+    ld   e, a
+    ret
