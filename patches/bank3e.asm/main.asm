@@ -29,6 +29,7 @@ MainJumpTable:
         dw   HandleTradeItem                      ; 16
         dw   GiveItemForRoom                      ; 17
         dw   ItemMessageDungeonItem               ; 18
+        dw   CompassDroppedKeyCheck               ; 19
 
 StartGameMarinMessage:
         ; Injection to reset our frame counter
